@@ -1,0 +1,173 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}{{ seller.username }} - Seller Profile{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-6xl mx-auto px-6">
+        <!-- Profile Header -->
+        <div class="bg-white rounded-xl shadow-md p-8 mb-8">
+            <div class="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-6">
+                <!-- Avatar -->
+                <div class="flex-shrink-0">
+                    {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ seller.username }}" 
+                         class="w-32 h-32 rounded-full object-cover border-4 border-gray-200">
+                    {% else %}
+                    <div class="w-32 h-32 rounded-full bg-gray-300 flex items-center justify-center">
+                        <span class="text-4xl font-bold text-gray-600">{{ seller.username|first|upper }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Info -->
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3">
+                        <h1 class="text-3xl font-bold text-gray-800">
+                            {{ profile.display_name }}
+                        </h1>
+                        {% if profile.is_verified %}
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full flex items-center">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            Verified
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-gray-500">@{{ seller.username }}</p>
+                    
+                    {% if profile.city or profile.state %}
+                    <p class="text-gray-600 mt-2">
+                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        {{ profile.city }}{% if profile.state %}, {{ profile.state }}{% endif %}
+                    </p>
+                    {% endif %}
+                    
+                    {% if profile.bio %}
+                    <p class="text-gray-600 mt-3">{{ profile.bio }}</p>
+                    {% endif %}
+                    
+                    <!-- Stats -->
+                    <div class="flex space-x-6 mt-4">
+                        <div class="text-center">
+                            <span class="block text-xl font-bold text-gray-800">{{ total_items }}</span>
+                            <span class="text-sm text-gray-500">Listings</span>
+                        </div>
+                        <div class="text-center">
+                            <span class="block text-xl font-bold text-gray-800">{{ profile.follower_count }}</span>
+                            <span class="text-sm text-gray-500">Followers</span>
+                        </div>
+                        {% if avg_rating %}
+                        <div class="text-center">
+                            <span class="block text-xl font-bold text-yellow-500">{{ avg_rating }} ★</span>
+                            <span class="text-sm text-gray-500">{{ reviews.count }} reviews</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="flex flex-col space-y-3">
+                    {% if request.user.is_authenticated and request.user != seller %}
+                        {% if is_following %}
+                        <a href="{% url 'farmer:unfollow' username=seller.username %}" 
+                           class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition text-center">
+                            Unfollow
+                        </a>
+                        {% else %}
+                        <a href="{% url 'farmer:follow' username=seller.username %}" 
+                           class="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition text-center">
+                            Follow
+                        </a>
+                        {% endif %}
+                    {% endif %}
+                    
+                    {% if profile.website %}
+                    <a href="{{ profile.website }}" target="_blank" rel="noopener" 
+                       class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition text-center">
+                        Visit Website
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Listings -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Listings</h2>
+            </div>
+            
+            {% if items %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for item in items %}
+                <a href="{% url 'item:detail' pk=item.pk %}" 
+                   class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-full h-48 object-cover">
+                    {% else %}
+                    <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    <div class="p-4">
+                        <h3 class="font-semibold text-gray-800 truncate">{{ item.name }}</h3>
+                        <p class="text-green-600 font-bold">${{ item.price }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">No listings yet.</p>
+            {% endif %}
+        </div>
+        
+        <!-- Reviews -->
+        <div>
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Reviews</h2>
+                {% if reviews.count > 0 %}
+                <a href="{% url 'farmer:seller_reviews' username=seller.username %}" 
+                   class="text-blue-600 hover:text-blue-700">
+                    View all →
+                </a>
+                {% endif %}
+            </div>
+            
+            {% if reviews %}
+            <div class="space-y-4">
+                {% for review in reviews %}
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-yellow-400">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="font-semibold text-gray-800">{{ review.title }}</span>
+                            </div>
+                            <p class="text-gray-600 mt-2">{{ review.comment }}</p>
+                            <p class="text-sm text-gray-500 mt-2">
+                                By {{ review.reviewer.username }} • {{ review.created_at|timesince }} ago
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">No reviews yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

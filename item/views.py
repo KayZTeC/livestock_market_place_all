@@ -1,39 +1,70 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.core.cache import cache
+from django.conf import settings
 
 from .forms import NewItemForm, EditItemForm
 from .models import Category, Item
 
+ITEMS_PER_PAGE = 12
+
+
+def get_cached_categories():
+    """Get categories from cache or database."""
+    cache_key = 'all_categories'
+    categories = cache.get(cache_key)
+    if categories is None:
+        categories = list(Category.objects.all())
+        cache_timeout = getattr(settings, 'CATEGORY_CACHE_TIMEOUT', 3600)
+        cache.set(cache_key, categories, cache_timeout)
+    return categories
+
 
 def items(request):
     query = request.GET.get('query', '')
-    category_id = request.Get.get('category_id', 0)
-    categories = Category.objects.all()
-    items = Item.objects.filter(is_sold=False)
+    category_id = request.GET.get('category_id', 0)
+    categories = get_cached_categories()
+    items_list = Item.objects.filter(is_sold=False, is_active=True)
     
     if category_id:
-        items = items.filter(category_id=category_id)
+        items_list = items_list.filter(category_id=category_id)
     
     if query:
-        items = items.filter(Q(name_icontains=query) | Q(description_icontains=query))
+        items_list = items_list.filter(Q(name__icontains=query) | Q(description__icontains=query))
     
-    return (render, 'item/items.html', {
+    # Pagination
+    paginator = Paginator(items_list, ITEMS_PER_PAGE)
+    page = request.GET.get('page', 1)
+    
+    try:
+        items = paginator.page(page)
+    except PageNotAnInteger:
+        items = paginator.page(1)
+    except EmptyPage:
+        items = paginator.page(paginator.num_pages)
+    
+    return render(request, 'item/items.html', {
         'items': items,
         'query': query,
         'categories': categories,
-        category_id: int(category_id),
+        'category_id': int(category_id) if category_id else 0,
     })
 
 def detail(request, pk):
-    item = get_object_or_404(Item, pk=pk)
+    item = get_object_or_404(Item, pk=pk, is_active=True)
     
-    related_items = Item.objects.filter(category=item.category, is_sold=False).exclude(pk=pk)[0:3]
+    related_items = Item.objects.filter(
+        category=item.category, 
+        is_sold=False, 
+        is_active=True
+    ).exclude(pk=pk)[:3]
       
     return render(request, 'item/detail.html', {
         'item': item,
         'related_items': related_items
-})
+    })
 
 @login_required
 def new(request):
@@ -55,7 +86,8 @@ def new(request):
         'form': form,
         'title': 'New item'
     })
-    
+
+@login_required
 def edit(request, pk):
     item = get_object_or_404(Item, pk=pk, created_by=request.user)
     
@@ -74,9 +106,11 @@ def edit(request, pk):
     })
     
 @login_required
-def delete(request, pk):  
-    item = get_object_or_404(Item, pk=pk, created_by=request.user)
+def delete(request, pk):
+    item = get_object_or_404(Item, pk=pk, created_by=request.user, is_active=True)
     
-    item.delete()
+    if request.method == 'POST':
+        item.soft_delete()  # Soft delete instead of hard delete
+        return redirect('dashboard:index')
     
-    return redirect('dashboard:index')
+    return redirect('item:detail', pk=pk)

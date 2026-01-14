@@ -1,0 +1,107 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-4xl mx-auto px-6">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">
+                Notifications
+                {% if unread_count %}
+                <span class="text-lg text-blue-600">({{ unread_count }} unread)</span>
+                {% endif %}
+            </h1>
+            <div class="flex space-x-2">
+                <form method="POST" action="{% url 'notifications:mark_all_read' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg text-sm">
+                        Mark all read
+                    </button>
+                </form>
+                <form method="POST" action="{% url 'notifications:clear_all' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg text-sm">
+                        Clear all
+                    </button>
+                </form>
+                <a href="{% url 'notifications:preferences' %}" 
+                   class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">
+                    Settings
+                </a>
+            </div>
+        </div>
+        
+        {% if notifications %}
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            {% for notification in notifications %}
+            <div class="p-4 border-b last:border-b-0 hover:bg-gray-50 {% if not notification.is_read %}bg-blue-50{% endif %}">
+                <div class="flex items-start justify-between">
+                    <a href="{% url 'notifications:mark_read' pk=notification.pk %}" class="flex items-start space-x-3 flex-1">
+                        <!-- Icon -->
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center
+                            {% if notification.notification_type == 'message' %}bg-blue-100 text-blue-600
+                            {% elif notification.notification_type == 'offer' %}bg-green-100 text-green-600
+                            {% elif notification.notification_type == 'offer_accepted' %}bg-green-100 text-green-600
+                            {% elif notification.notification_type == 'offer_rejected' %}bg-red-100 text-red-600
+                            {% elif notification.notification_type == 'order' %}bg-purple-100 text-purple-600
+                            {% elif notification.notification_type == 'review' %}bg-yellow-100 text-yellow-600
+                            {% elif notification.notification_type == 'price_drop' %}bg-pink-100 text-pink-600
+                            {% elif notification.notification_type == 'new_listing' %}bg-indigo-100 text-indigo-600
+                            {% elif notification.notification_type == 'new_follower' %}bg-teal-100 text-teal-600
+                            {% else %}bg-gray-100 text-gray-600{% endif %}">
+                            
+                            {% if notification.notification_type == 'message' %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                            </svg>
+                            {% elif notification.notification_type in 'offer,offer_accepted,offer_rejected' %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {% elif notification.notification_type == 'order' %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                            {% elif notification.notification_type == 'review' %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                            </svg>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <p class="{% if not notification.is_read %}font-semibold{% endif %} text-gray-800">
+                                {{ notification.title }}
+                            </p>
+                            <p class="text-sm text-gray-600 truncate">{{ notification.message }}</p>
+                            <p class="text-xs text-gray-400 mt-1">{{ notification.created_at|timesince }} ago</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{% url 'notifications:delete' pk=notification.pk %}" 
+                       class="p-2 text-gray-400 hover:text-red-500 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-xl shadow-md p-12 text-center">
+            <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+            </svg>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">No notifications</h3>
+            <p class="text-gray-600">You're all caught up!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

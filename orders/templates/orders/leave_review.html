@@ -1,0 +1,67 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}Leave a Review{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-2xl mx-auto px-6">
+        <div class="bg-white rounded-xl shadow-md p-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Leave a Review</h1>
+            
+            <!-- Order Info -->
+            <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg mb-6">
+                {% if order.item.image %}
+                <img src="{{ order.item.image.url }}" alt="{{ order.item.name }}" class="w-20 h-20 object-cover rounded-lg">
+                {% endif %}
+                <div>
+                    <h3 class="font-semibold text-gray-800">{{ order.item.name }}</h3>
+                    <p class="text-gray-500">Seller: {{ order.seller.username }}</p>
+                    <p class="text-sm text-gray-500">Order #{{ order.pk }}</p>
+                </div>
+            </div>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <!-- Star Rating -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+                    <div class="flex space-x-2">
+                        {% for value, label in form.rating.field.choices %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="rating" value="{{ value }}" class="hidden peer" 
+                                   {% if value == "5" %}checked{% endif %}>
+                            <svg class="w-10 h-10 text-gray-300 peer-checked:text-yellow-400 hover:text-yellow-300 transition" 
+                                 fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Review Title</label>
+                    {{ form.title }}
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Your Review</label>
+                    {{ form.comment }}
+                </div>
+                
+                <div class="flex space-x-4">
+                    <a href="{% url 'orders:order_detail' pk=order.pk %}" 
+                       class="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="flex-1 px-6 py-3 bg-yellow-500 text-white rounded-xl hover:bg-yellow-600 transition">
+                        Submit Review
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

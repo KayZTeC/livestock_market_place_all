@@ -1,0 +1,82 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}Respond to Offer{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-2xl mx-auto px-6">
+        <div class="bg-white rounded-xl shadow-md p-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Respond to Offer</h1>
+            
+            <!-- Offer Details -->
+            <div class="p-4 bg-gray-50 rounded-lg mb-6">
+                <div class="flex items-center space-x-4 mb-4">
+                    {% if offer.item.image %}
+                    <img src="{{ offer.item.image.url }}" alt="{{ offer.item.name }}" class="w-20 h-20 object-cover rounded-lg">
+                    {% endif %}
+                    <div>
+                        <h3 class="font-semibold text-gray-800">{{ offer.item.name }}</h3>
+                        <p class="text-sm text-gray-500">Your listing price: ${{ offer.item.price }}</p>
+                    </div>
+                </div>
+                
+                <div class="border-t pt-4">
+                    <p class="text-gray-600">From: <strong>{{ offer.buyer.username }}</strong></p>
+                    <p class="text-xl font-bold text-green-600 mt-2">Offer: ${{ offer.amount }}</p>
+                    {% if offer.message %}
+                    <p class="mt-2 text-gray-600 italic">"{{ offer.message }}"</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="space-y-4">
+                <!-- Accept -->
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="accept">
+                    <button type="submit" 
+                            class="w-full px-6 py-4 bg-green-600 text-white rounded-xl hover:bg-green-700 transition flex items-center justify-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Accept Offer (${{ offer.amount }})
+                    </button>
+                </form>
+                
+                <!-- Counter Offer -->
+                <div class="p-4 border rounded-xl">
+                    <h3 class="font-semibold text-gray-800 mb-4">Make a Counter Offer</h3>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="counter">
+                        <div class="mb-4">
+                            {{ form.counter_amount }}
+                        </div>
+                        <div class="mb-4">
+                            {{ form.message }}
+                        </div>
+                        <button type="submit" 
+                                class="w-full px-6 py-3 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition">
+                            Send Counter Offer
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Reject -->
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" 
+                            class="w-full px-6 py-4 bg-red-100 text-red-700 rounded-xl hover:bg-red-200 transition flex items-center justify-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        Reject Offer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

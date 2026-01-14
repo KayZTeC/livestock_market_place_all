@@ -1,0 +1,79 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}Conversation - {{ conversation.item.name }}{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-4xl mx-auto px-6">
+        <!-- Header -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'conversation:inbox' %}" class="text-gray-500 hover:text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </a>
+                    {% if conversation.item.image %}
+                    <img src="{{ conversation.item.image.url }}" alt="{{ conversation.item.name }}" 
+                         class="w-12 h-12 object-cover rounded-lg">
+                    {% endif %}
+                    <div>
+                        <a href="{% url 'item:detail' pk=conversation.item.pk %}" class="font-semibold text-gray-800 hover:text-blue-600">
+                            {{ conversation.item.name }}
+                        </a>
+                        <p class="text-sm text-gray-500">
+                            {% for member in conversation.members.all %}
+                                {% if member != request.user %}with {{ member.username }}{% endif %}
+                            {% endfor %}
+                        </p>
+                    </div>
+                </div>
+                <span class="text-xl font-bold text-green-600">${{ conversation.item.price }}</span>
+            </div>
+        </div>
+        
+        <!-- Messages -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6 max-h-96 overflow-y-auto" id="messages-container">
+            {% for message in conversation.messages.all %}
+            <div class="mb-4 {% if message.sender == request.user %}text-right{% endif %}">
+                <div class="inline-block max-w-xs lg:max-w-md {% if message.sender == request.user %}bg-blue-600 text-white{% else %}bg-gray-100 text-gray-800{% endif %} rounded-xl px-4 py-3">
+                    <p>{{ message.content }}</p>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">
+                    {{ message.created_at|date:"M d, H:i" }}
+                    {% if message.sender == request.user %}
+                        {% if message.is_read %}<span class="text-blue-600">✓✓</span>{% else %}<span>✓</span>{% endif %}
+                    {% endif %}
+                </p>
+            </div>
+            {% empty %}
+            <p class="text-center text-gray-500">No messages yet. Start the conversation!</p>
+            {% endfor %}
+        </div>
+        
+        <!-- Reply Form -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="flex space-x-4">
+                    <div class="flex-1">
+                        {{ form.content }}
+                    </div>
+                    <button type="submit" class="px-6 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Scroll to bottom of messages
+    const container = document.getElementById('messages-container');
+    container.scrollTop = container.scrollHeight;
+</script>
+{% endblock %}

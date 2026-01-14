@@ -3,51 +3,67 @@
 {% block title %}Items{% endblock %}
 
 {% block content %}
-<div class="pb-6 grid-cols-4 gap-4 bg-gray-100">
-    <div class="col-span-1">
-        <form method="get", action="{% url 'item:items' %}">
-            <input name="query" class="w-full py-6 px-4 border rounded-xl" type="text" value="{{ query }}" placeholder="Find your livestock......">
-            <button class="mt-2 py-4 px-8 text-lg bg-teal-500 text-white rounded-xl">Search</button>
-        </form>
+<div class="pb-6 bg-gray-100">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="col-span-1">
+            <form method="get" action="{% url 'item:items' %}">
+                <input name="query" class="w-full py-4 px-4 border rounded-xl" type="text" value="{{ query }}" placeholder="Find your livestock......">
+                <button class="mt-2 py-4 px-8 text-lg bg-teal-500 text-white rounded-xl">Search</button>
+            </form>
 
-        <hr class="my-6">
+            <hr class="my-6">
 
-        <p class='font-semibold'>Categories</p>
+            <p class='font-semibold'>Categories</p>
 
-        <ul>
-            {% for category in categories %}
-                <li class="py-2 px-2 rounded-xl {% if category.id == category_id %} bg-gray-200{% endif %}">
-                    <a href="{% url 'item:items' %}?query={{ query }}&category={{ category.id }}">{{ category.name }}</a>
+            <ul>
+                {% for category in categories %}
+                    <li class="py-2 px-2 rounded-xl {% if category.id == category_id %} bg-gray-200{% endif %}">
+                        <a href="{% url 'item:items' %}?query={{ query }}&category={{ category.id }}">{{ category.name }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <hr class="my-6">
+
+            <p class='font-semibold'>Clear filters</p>
+
+            <ul>
+                <li>
+                    <a href="{% url 'item:items' %}" class="mt-2 py-4 px-8 inline-block bg-yellow-500 text-lg rounded-xl text-white">Clear</a>
                 </li>
-            {% endfor %}
-        </ul>
+            </ul>
+        </div>
 
-        <hr class="my-6">
+        <div class="col-span-1 md:col-span-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">   
+                {% for item in items %}
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                        <a href="{% url 'item:detail' item.id %}">
+                            <div class="h-56 overflow-hidden">
+                                {% if item.image %}
+                                    <img src="{{ item.image.url }}" alt="{{ item.name }}" class="w-full h-56 object-cover">
+                                {% else %}
+                                    <div class="h-56 bg-gray-200 flex items-center justify-center">
+                                        <span class="text-gray-400">No image</span>
+                                    </div>
+                                {% endif %}
+                            </div>
 
-        <p class='font-semibold'>Clear filters</p>
-
-        <ul>
-            <li>
-                <a href="{% url 'item:items' %}" class="mt-2 py-4 px-8 inline-block bg-yellow-500 text-lg rounded-xl text-white" >Clear</a>
-            </li>
-    </div>
-
-     <div class="col-span-3">
-        <div class="grid grid-cols-3 gap-3">   
-            {% for item in items %}
-                <div>
-                    <a href="{% url 'item:detail' item.id %}" >
-                        <div>
-                            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="rounded-t-xl">
-                        </div>
-
-                        <div class="p-6 bg-white rounded-b-xl">
-                            <h2 class="text-2xl">{{ item.name }}</h2>
-                            <p class="text-gray-500">{{ item.price }} USD</p>
-                        </div> 
-                    </a>
-                </div>
-            {% endfor %}
+                            <div class="p-4">
+                                <h2 class="text-xl font-semibold text-gray-800">{{ item.name }}</h2>
+                                <p class="text-teal-600 font-bold text-lg">${{ item.price }} USD</p>
+                                {% if item.is_negotiable %}
+                                    <span class="inline-block mt-2 px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded">Negotiable</span>
+                                {% endif %}
+                            </div> 
+                        </a>
+                    </div>
+                {% empty %}
+                    <div class="col-span-3 text-center py-12">
+                        <p class="text-gray-500 text-lg">No items found.</p>
+                    </div>
+                {% endfor %}
+            </div>
         </div>
     </div>
 </div>

@@ -11,7 +11,13 @@
       <div>
         <a href="{% url 'item:detail' item.id %}" >
           <div>
-              <img src="{{ item.image.url }}" alt="{{ item.name }}" class="rounded-t-xl">
+              {% if item.image %}
+                  <img src="{{ item.image.url }}" alt="{{ item.name }}" class="rounded-t-xl">
+              {% else %}
+                  <div class="h-48 bg-gray-200 rounded-t-xl flex items-center justify-center">
+                      <span class="text-gray-400">No image</span>
+                  </div>
+              {% endif %}
           </div>
 
           <div class="p-6 bg-white rounded-b-xl">

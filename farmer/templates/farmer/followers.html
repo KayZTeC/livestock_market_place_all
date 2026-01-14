@@ -1,0 +1,104 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}Followers{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-4xl mx-auto px-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">Followers & Following</h1>
+        
+        <!-- Tab Navigation -->
+        <div class="flex space-x-4 mb-8 border-b">
+            <button onclick="showTab('followers')" id="tab-followers" 
+                    class="tab-btn px-6 py-3 font-medium text-blue-600 border-b-2 border-blue-600">
+                Followers ({{ followers.count }})
+            </button>
+            <button onclick="showTab('following')" id="tab-following" 
+                    class="tab-btn px-6 py-3 font-medium text-gray-500 hover:text-gray-700">
+                Following ({{ following.count }})
+            </button>
+        </div>
+        
+        <!-- Followers Tab -->
+        <div id="followers" class="tab-content">
+            {% if followers %}
+            <div class="space-y-4">
+                {% for follow in followers %}
+                <div class="bg-white rounded-xl shadow-md p-4 flex items-center justify-between">
+                    <a href="{% url 'farmer:seller_profile' username=follow.follower.username %}" 
+                       class="flex items-center space-x-4">
+                        {% if follow.follower.profile.avatar %}
+                        <img src="{{ follow.follower.profile.avatar.url }}" alt="{{ follow.follower.username }}" 
+                             class="w-12 h-12 rounded-full object-cover">
+                        {% else %}
+                        <div class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center">
+                            <span class="font-bold text-gray-600">{{ follow.follower.username|first|upper }}</span>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <p class="font-semibold text-gray-800">{{ follow.follower.profile.display_name }}</p>
+                            <p class="text-sm text-gray-500">@{{ follow.follower.username }}</p>
+                        </div>
+                    </a>
+                    <span class="text-sm text-gray-400">{{ follow.created_at|timesince }} ago</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-xl shadow-md p-12 text-center">
+                <p class="text-gray-500">No followers yet.</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Following Tab -->
+        <div id="following" class="tab-content hidden">
+            {% if following %}
+            <div class="space-y-4">
+                {% for follow in following %}
+                <div class="bg-white rounded-xl shadow-md p-4 flex items-center justify-between">
+                    <a href="{% url 'farmer:seller_profile' username=follow.following.username %}" 
+                       class="flex items-center space-x-4">
+                        {% if follow.following.profile.avatar %}
+                        <img src="{{ follow.following.profile.avatar.url }}" alt="{{ follow.following.username }}" 
+                             class="w-12 h-12 rounded-full object-cover">
+                        {% else %}
+                        <div class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center">
+                            <span class="font-bold text-gray-600">{{ follow.following.username|first|upper }}</span>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <p class="font-semibold text-gray-800">{{ follow.following.profile.display_name }}</p>
+                            <p class="text-sm text-gray-500">@{{ follow.following.username }}</p>
+                        </div>
+                    </a>
+                    <a href="{% url 'farmer:unfollow' username=follow.following.username %}" 
+                       class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm">
+                        Unfollow
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-xl shadow-md p-12 text-center">
+                <p class="text-gray-500">Not following anyone yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    document.getElementById(tabName).classList.remove('hidden');
+    
+    document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+        el.classList.add('text-gray-500');
+    });
+    document.getElementById('tab-' + tabName).classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+    document.getElementById('tab-' + tabName).classList.remove('text-gray-500');
+}
+</script>
+{% endblock %}

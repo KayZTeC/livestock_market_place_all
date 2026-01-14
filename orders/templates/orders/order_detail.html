@@ -1,0 +1,134 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}Order #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-3xl mx-auto px-6">
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <!-- Header -->
+            <div class="p-6 bg-gray-50 border-b">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-800">Order #{{ order.pk }}</h1>
+                        <p class="text-gray-500">{{ order.created_at|date:"F d, Y - H:i" }}</p>
+                    </div>
+                    <span class="inline-block px-4 py-2 rounded-full text-sm font-medium
+                        {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                        {% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800
+                        {% elif order.status == 'shipped' %}bg-purple-100 text-purple-800
+                        {% elif order.status == 'delivered' %}bg-green-100 text-green-800
+                        {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                        {% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Item Details -->
+            <div class="p-6 border-b">
+                <h2 class="font-semibold text-gray-800 mb-4">Item</h2>
+                <div class="flex items-center space-x-4">
+                    {% if order.item.image %}
+                    <img src="{{ order.item.image.url }}" alt="{{ order.item.name }}" 
+                         class="w-24 h-24 object-cover rounded-lg">
+                    {% else %}
+                    <div class="w-24 h-24 bg-gray-200 rounded-lg"></div>
+                    {% endif %}
+                    <div>
+                        <h3 class="font-semibold text-gray-800">{{ order.item.name }}</h3>
+                        <p class="text-gray-500">{{ order.item.category.name }}</p>
+                    </div>
+                    <div class="ml-auto text-right">
+                        <p class="text-2xl font-bold text-gray-800">${{ order.total_amount }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Parties -->
+            <div class="p-6 border-b grid grid-cols-2 gap-6">
+                <div>
+                    <h2 class="font-semibold text-gray-800 mb-2">Buyer</h2>
+                    <p class="text-gray-600">{{ order.buyer.username }}</p>
+                    <p class="text-sm text-gray-500">{{ order.buyer.email }}</p>
+                </div>
+                <div>
+                    <h2 class="font-semibold text-gray-800 mb-2">Seller</h2>
+                    <p class="text-gray-600">{{ order.seller.username }}</p>
+                    <p class="text-sm text-gray-500">{{ order.seller.email }}</p>
+                </div>
+            </div>
+            
+            <!-- Order Timeline -->
+            {% if order.offer %}
+            <div class="p-6 border-b">
+                <h2 class="font-semibold text-gray-800 mb-4">Offer History</h2>
+                <div class="space-y-2 text-sm">
+                    <p class="text-gray-600">
+                        <span class="font-medium">Original offer:</span> ${{ order.offer.amount }}
+                    </p>
+                    {% if order.offer.counter_amount %}
+                    <p class="text-gray-600">
+                        <span class="font-medium">Counter offer:</span> ${{ order.offer.counter_amount }}
+                    </p>
+                    {% endif %}
+                    <p class="text-gray-600">
+                        <span class="font-medium">Final price:</span> ${{ order.total_amount }}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Seller Actions -->
+            {% if request.user == order.seller and order.status not in 'delivered,cancelled' %}
+            <div class="p-6 border-b">
+                <h2 class="font-semibold text-gray-800 mb-4">Update Status</h2>
+                <form method="POST" action="{% url 'orders:update_status' pk=order.pk %}" class="flex flex-wrap gap-2">
+                    {% csrf_token %}
+                    {% if order.status == 'pending' %}
+                    <button type="submit" name="status" value="confirmed" 
+                            class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        Confirm Order
+                    </button>
+                    {% endif %}
+                    {% if order.status == 'confirmed' %}
+                    <button type="submit" name="status" value="shipped" 
+                            class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                        Mark as Shipped
+                    </button>
+                    {% endif %}
+                    {% if order.status == 'shipped' %}
+                    <button type="submit" name="status" value="delivered" 
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        Mark as Delivered
+                    </button>
+                    {% endif %}
+                    {% if order.status != 'cancelled' %}
+                    <button type="submit" name="status" value="cancelled" 
+                            class="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200">
+                        Cancel Order
+                    </button>
+                    {% endif %}
+                </form>
+            </div>
+            {% endif %}
+            
+            <!-- Buyer Actions -->
+            {% if request.user == order.buyer and order.status == 'delivered' %}
+            <div class="p-6">
+                <a href="{% url 'orders:leave_review' order_pk=order.pk %}" 
+                   class="inline-block px-6 py-3 bg-yellow-500 text-white rounded-xl hover:bg-yellow-600 transition">
+                    Leave a Review
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="mt-6">
+            <a href="{% url 'orders:my_orders' %}" class="text-blue-600 hover:text-blue-700">
+                ← Back to Orders
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

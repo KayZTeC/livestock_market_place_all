@@ -1,0 +1,94 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}Notification Preferences{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-2xl mx-auto px-6">
+        <div class="bg-white rounded-xl shadow-md p-8">
+            <h1 class="text-2xl font-bold text-gray-800 mb-6">Notification Preferences</h1>
+            
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-8">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Email Notifications</h2>
+                    <div class="space-y-4">
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">New messages</span>
+                            <input type="checkbox" name="email_messages" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.email_messages %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">Offers on your items</span>
+                            <input type="checkbox" name="email_offers" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.email_offers %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">Order updates</span>
+                            <input type="checkbox" name="email_orders" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.email_orders %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">New reviews</span>
+                            <input type="checkbox" name="email_reviews" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.email_reviews %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">Price drops on wishlist items</span>
+                            <input type="checkbox" name="email_price_drops" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.email_price_drops %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">New listings from followed sellers</span>
+                            <input type="checkbox" name="email_new_listings" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.email_new_listings %}checked{% endif %}>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-8">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">In-App Notifications</h2>
+                    <div class="space-y-4">
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">Messages</span>
+                            <input type="checkbox" name="app_messages" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.app_messages %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">Offers</span>
+                            <input type="checkbox" name="app_offers" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.app_offers %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">Orders</span>
+                            <input type="checkbox" name="app_orders" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.app_orders %}checked{% endif %}>
+                        </label>
+                        <label class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700">Reviews</span>
+                            <input type="checkbox" name="app_reviews" 
+                                   class="w-5 h-5 text-blue-600 rounded" 
+                                   {% if prefs.app_reviews %}checked{% endif %}>
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" 
+                        class="w-full px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition">
+                    Save Preferences
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

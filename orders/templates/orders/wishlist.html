@@ -1,0 +1,85 @@
+{% extends 'farmer/base.html' %}
+
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+<div class="py-12">
+    <div class="max-w-6xl mx-auto px-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-8">My Wishlist</h1>
+        
+        {% if wishlist_items %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for wishlist_item in wishlist_items %}
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="relative">
+                    {% if wishlist_item.item.image %}
+                    <a href="{% url 'item:detail' pk=wishlist_item.item.pk %}">
+                        <img src="{{ wishlist_item.item.image.url }}" alt="{{ wishlist_item.item.name }}" 
+                             class="w-full h-48 object-cover">
+                    </a>
+                    {% else %}
+                    <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Remove button -->
+                    <a href="{% url 'orders:remove_wishlist' item_pk=wishlist_item.item.pk %}" 
+                       class="absolute top-3 right-3 p-2 bg-white rounded-full shadow-md hover:bg-red-50 transition">
+                        <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </a>
+                    
+                    <!-- Price drop badge -->
+                    {% if wishlist_item.item.price < wishlist_item.price_when_added %}
+                    <span class="absolute top-3 left-3 px-2 py-1 bg-green-500 text-white text-xs font-bold rounded">
+                        Price Drop!
+                    </span>
+                    {% endif %}
+                </div>
+                
+                <div class="p-4">
+                    <a href="{% url 'item:detail' pk=wishlist_item.item.pk %}" 
+                       class="font-semibold text-gray-800 hover:text-blue-600">
+                        {{ wishlist_item.item.name }}
+                    </a>
+                    <p class="text-sm text-gray-500 mt-1">{{ wishlist_item.item.category.name }}</p>
+                    
+                    <div class="flex justify-between items-center mt-3">
+                        <div>
+                            <span class="text-xl font-bold text-green-600">${{ wishlist_item.item.price }}</span>
+                            {% if wishlist_item.item.price < wishlist_item.price_when_added %}
+                            <span class="text-sm text-gray-400 line-through ml-2">${{ wishlist_item.price_when_added }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if wishlist_item.item.is_active %}
+                        <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">Available</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded">Sold</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-xs text-gray-400 mt-2">Added {{ wishlist_item.added_at|timesince }} ago</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="bg-white rounded-xl shadow-md p-12 text-center">
+            <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Your wishlist is empty</h3>
+            <p class="text-gray-600 mb-4">Save items you like to keep track of them.</p>
+            <a href="{% url 'item:items' %}" class="inline-block px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition">
+                Browse Items
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
